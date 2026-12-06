@@ -46,3 +46,5 @@ app.*.map.json
 
 # Bundled ffmpeg (over GitHub file limit); copy in with tool/get_ffmpeg.ps1
 windows/ffmpeg/*.exe
+# Full libmpv (media_kit's has no colour filters); copy in with tool/get_mpv.ps1
+windows/mpv/*.dll

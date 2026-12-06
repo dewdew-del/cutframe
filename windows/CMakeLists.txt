@@ -91,6 +91,11 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
+# Full libmpv (shinchiro build, copied in by tool/get_mpv.ps1). Installed after the plugin
+# libraries so it replaces media_kit's libmpv-2.dll, which lacks the eq/curves filters.
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/mpv/libmpv-2.dll"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime)
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

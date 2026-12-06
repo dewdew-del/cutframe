@@ -149,6 +149,9 @@ As described in `CLAUDE.md`, copied from PressFrame. Also:
 3. **Parallel:** A engine / B player + timeline / C shell + panels + filmstrip + review + apply view. Each owns its own files, and none edits files owned by another.
 4. **Integration, review, fixes, release build + installer.**
 
+## Spike result (2026-12-06)
+media_kit's bundled libmpv has no colour filters (only `format`/`scale`), so live preview failed. Dewdew picked option A: bundle the full libmpv from shinchiro's build (`mpv-dev-x86_64-20261204`, `tool/get_mpv.ps1`, git-ignored, 123 MB), installed over media_kit's copy by `windows/CMakeLists.txt`. With it, preview vs output differs by 1.62/255 (limit 8). Preview == output holds.
+
 ## Calls made in this doc (Claude's, not locked by Dewdew)
 - **End handle is not snapped.** Stream copy can end on any frame. Only the start has to land on a keyframe. This deviates from "the handles snap to keyframes" in `CLAUDE.md` and makes trims more accurate with no downside.
 - PressFrame widgets are copied, not shared.
