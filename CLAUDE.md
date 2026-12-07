@@ -69,7 +69,7 @@ Keyboard: Space play/pause, `I` set start, `O` set end, ←/→ step one frame, 
 8. **Name:** CutFrame.
 
 ## Done checklist
-- [x] Installable build (EXE / installer): `build/installer/CutFrame-Setup-1.0.1.exe`
+- [x] Installable build (EXE / installer): `build/installer/CutFrame-Setup-1.0.2.exe`
 - [ ] README with screenshots + download link near the top
 - [ ] 30-second demo video
 - [ ] "Problem I solved" note
