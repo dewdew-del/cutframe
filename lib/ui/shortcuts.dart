@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../player/playback.dart';
 import '../session.dart';
 
+bool _typing() => FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<EditableTextState>() != null;
+
 class _Run extends Intent {
   final VoidCallback run;
   const _Run(this.run);
@@ -13,8 +15,7 @@ class _Run extends Intent {
 /// Ctrl+Z undoes text) instead of driving the player.
 class _RunAction extends Action<_Run> {
   @override
-  bool isEnabled(_Run intent) =>
-      FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<EditableTextState>() == null;
+  bool isEnabled(_Run intent) => !_typing();
 
   @override
   Object? invoke(_Run intent) {
@@ -23,7 +24,7 @@ class _RunAction extends Action<_Run> {
   }
 }
 
-/// App-wide keys: Space, I, O, ←/→, ↑/↓, Ctrl+Z / Ctrl+Y (PressFrame's style).
+/// App-wide keys: Space, I, O, ←/→, ↑/↓, Ctrl+Z / Ctrl+Y, hold \ for Before (PressFrame's style).
 class ShortcutsHost extends StatelessWidget {
   final Session session;
   final PlaybackControl playback;
@@ -46,7 +47,17 @@ class ShortcutsHost extends StatelessWidget {
     child: Actions(
       actions: {_Run: _RunAction()},
       // A scope of our own, so focus that leaves a text field lands back inside these shortcuts.
-      child: FocusScope(autofocus: true, child: child),
+      child: FocusScope(
+        autofocus: true,
+        // Hold \ to see the clip without its light edit; needs key-up, so not a Shortcut.
+        onKeyEvent: (node, event) {
+          if (event.logicalKey != LogicalKeyboardKey.backslash || _typing()) return KeyEventResult.ignored;
+          if (event is KeyDownEvent) session.showBefore.value = true;
+          if (event is KeyUpEvent) session.showBefore.value = false;
+          return KeyEventResult.handled;
+        },
+        child: child,
+      ),
     ),
   );
 }

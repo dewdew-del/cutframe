@@ -6,14 +6,9 @@ import 'package:media_kit_video/media_kit_video.dart';
 import '../models/light_params.dart';
 import '../session.dart';
 import '../ui/theme.dart';
+import '../ui/time_format.dart';
 import 'mpv_playback.dart';
 import 'playback.dart';
-
-/// `m:ss.mmm`
-String _fmt(Duration d) {
-  final ms = d.inMilliseconds;
-  return '${ms ~/ 60000}:${(ms ~/ 1000 % 60).toString().padLeft(2, '0')}.${(ms % 1000).toString().padLeft(3, '0')}';
-}
 
 /// Video, transport controls and the floating toolbar for the selected clip.
 class PlayerView extends StatefulWidget {
@@ -185,7 +180,7 @@ class _PlayerViewState extends State<PlayerView> {
                 ValueListenableBuilder<Duration>(
                   valueListenable: p.position,
                   builder: (context, pos, _) => Text(
-                    '${_fmt(pos)} / ${_fmt(c.info.duration)}',
+                    '${formatTime(pos)} / ${formatTime(c.info.duration)}',
                     style: TextStyle(color: textColor, fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
                 ),

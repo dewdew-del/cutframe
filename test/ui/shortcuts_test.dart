@@ -103,4 +103,12 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(playback.calls, contains('togglePlay'));
   });
+
+  testWidgets('holding backslash shows Before, releasing shows After', (tester) async {
+    final (session, _) = await pumpHost(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.backslash);
+    expect(session.showBefore.value, isTrue);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.backslash);
+    expect(session.showBefore.value, isFalse);
+  });
 }
