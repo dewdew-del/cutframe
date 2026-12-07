@@ -1,6 +1,6 @@
 # CutFrame
 
-**Status:** In progress (build started 2026-12-06; stage 1 setup done)
+**Status:** In progress (v1.0.0 built 2026-12-07, waiting for Dewdew's testing)
 **Sister app of:** PressFrame (`D:\dev\pressframe`). Same look and flow, but for video.
 
 ## What it is
@@ -69,7 +69,7 @@ Keyboard: Space play/pause, `I` set start, `O` set end, ←/→ step one frame, 
 8. **Name:** CutFrame.
 
 ## Done checklist
-- [ ] Installable build (EXE / installer)
+- [x] Installable build (EXE / installer): buildinstallerCutFrame-Setup-1.0.0.exe
 - [ ] README with screenshots + download link near the top
 - [ ] 30-second demo video
 - [ ] "Problem I solved" note
