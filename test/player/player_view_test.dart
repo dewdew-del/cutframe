@@ -10,6 +10,7 @@ import '../fakes.dart';
 void main() {
   late Session session;
   late FakePlayback playback;
+  var deletes = 0;
 
   Future<void> pump(WidgetTester tester) async {
     session = Session()..addClips([clipFor(r'C:\v\a.mp4'), clipFor(r'C:\v\b.mp4')]);
@@ -17,7 +18,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: cutFrameTheme,
-        home: Scaffold(body: PlayerView(session: session, playback: playback)),
+        home: Scaffold(body: PlayerView(session: session, playback: playback, onDelete: () => deletes++)),
       ),
     );
   }
@@ -74,14 +75,11 @@ void main() {
     expect(button(tester, 'Undo (Ctrl+Z)').onPressed, isNotNull);
   });
 
-  testWidgets('remove takes the selected clip out of the batch', (tester) async {
+  testWidgets('the delete button calls onDelete', (tester) async {
     await pump(tester);
-    session.select(1);
-    await tester.pump();
+    deletes = 0;
     await tester.tap(find.byIcon(Icons.delete_outline));
-    await tester.pump();
-    expect(session.clips.map((c) => c.path), [r'C:\v\a.mp4']);
-    expect(playback.calls.last, r'open C:\v\a.mp4');
+    expect(deletes, 1);
   });
 
   testWidgets('play and frame buttons reach the player', (tester) async {

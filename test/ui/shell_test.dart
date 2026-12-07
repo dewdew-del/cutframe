@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cutframe/models/light_params.dart';
 import 'package:cutframe/session.dart';
@@ -105,5 +106,44 @@ void main() {
     await tester.tap(find.text('2 Review'));
     await tester.pumpAndSettle();
     expect(find.text("Can't apply: no Recycle Bin on this drive"), findsOneWidget);
+  });
+
+  group('delete button', () {
+    Future<(Session, FakeServices)> open(WidgetTester tester) async {
+      final session = Session()..addClips([ready(r'D:\v\a.mp4'), ready(r'D:\v\b.mp4')]);
+      final fake = FakeServices();
+      await pumpShell(tester, session, fake);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete a.mp4?'), findsOneWidget);
+      return (session, fake);
+    }
+
+    testWidgets('Delete sends the file to the Recycle Bin and drops it from the batch', (tester) async {
+      final (session, fake) = await open(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+      expect(fake.recycled, [r'D:\v\a.mp4']);
+      expect(session.clips.map((c) => c.path), [r'D:\v\b.mp4']);
+      expect(find.text('a.mp4 was moved to the Recycle Bin.'), findsOneWidget);
+    });
+
+    testWidgets('Cancel changes nothing', (tester) async {
+      final (session, fake) = await open(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(fake.recycled, isEmpty);
+      expect(session.clips, hasLength(2));
+    });
+
+    testWidgets('a failed delete keeps the clip and says why', (tester) async {
+      final (session, fake) = await open(tester);
+      fake.recycleError = const FileSystemException('locked');
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+      expect(session.clips, hasLength(2));
+      expect(find.text("Couldn't delete a.mp4. It may be open in another app."), findsOneWidget);
+    });
   });
 }

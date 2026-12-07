@@ -13,7 +13,7 @@ Same layout, same dark theme, same widgets. Reuse PressFrame's theme, top bar, f
 
 - **Top bar:** app logo + name, `Import ▾` (files / folder), step bar `1 Edit › 2 Review › 3 Apply`, `⋮` menu, `?` help.
 - **Center:** video player for the current clip (play/pause, scrub, frame step). "Scroll to zoom, drag to move" like PressFrame is not needed.
-- **Floating toolbar on the player** (same spot as PressFrame's): Before / After (light edits), undo, redo, reset, remove from batch.
+- **Floating toolbar on the player** (same spot as PressFrame's): Before / After (light edits), undo, redo, reset, delete the file (to the Recycle Bin).
 - **Below the player:** trim timeline. It's a thumbnail strip of the clip with two handles (start, end). The cut-off area is dimmed and a playhead shows the current time. The handles snap to keyframes (see Trim below), so what you see is what you get.
 - **Right panel** (collapsible sections, like PressFrame):
   - **Trim:** Start and End time boxes (editable), "Set start here" / "Set end here" buttons, resulting length.

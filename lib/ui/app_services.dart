@@ -12,6 +12,7 @@ class AppServices {
   final Future<List<Duration>> Function(String path) keyframes;
   final Future<ProbeInfo> Function(String path) probe;
   final ApplyQueue Function() newQueue;
+  final Future<void> Function(String path) recycle; // throws if the file can't go to the Recycle Bin
 
   const AppServices({
     required this.playback,
@@ -20,5 +21,6 @@ class AppServices {
     required this.keyframes,
     required this.probe,
     required this.newQueue,
+    required this.recycle,
   });
 }

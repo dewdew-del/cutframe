@@ -72,6 +72,19 @@ AppServices buildServices(FfTools tools, Session session, String workDir) {
     keyframes: (path) => keyframePool.run(() => readKeyframes(tools, path)),
     probe: (path) => probe(tools, path),
     newQueue: () => ApplyQueue(runOne: runOne),
+    recycle: (path) async {
+      await playback.release(path);
+      thumbs.cancel(path);
+      // mpv may need a moment to let go of the file.
+      for (var i = 1; ; i++) {
+        try {
+          return await files.recycle(path);
+        } catch (_) {
+          if (i >= 5) rethrow;
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+        }
+      }
+    },
   );
 }
 

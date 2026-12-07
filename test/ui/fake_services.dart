@@ -60,6 +60,8 @@ class FakeServices {
   final playback = FakePlayback();
   final keyframeCalls = <String>[], probeCalls = <String>[];
   final queues = <FakeQueue>[];
+  final recycled = <String>[];
+  Object? recycleError;
   ImportResult nextImport = (clips: <Clip>[], skipped: <({String path, String reason})>[]);
   FakeQueue Function() makeQueue = FakeQueue.new;
 
@@ -78,6 +80,10 @@ class FakeServices {
       final q = makeQueue();
       queues.add(q);
       return q;
+    },
+    recycle: (path) async {
+      if (recycleError != null) throw recycleError!;
+      recycled.add(path);
     },
   );
 }

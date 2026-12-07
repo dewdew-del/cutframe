@@ -14,7 +14,8 @@ import 'playback.dart';
 class PlayerView extends StatefulWidget {
   final Session session;
   final PlaybackControl playback;
-  const PlayerView({super.key, required this.session, required this.playback});
+  final VoidCallback? onDelete; // moves the selected clip's file to the Recycle Bin
+  const PlayerView({super.key, required this.session, required this.playback, this.onDelete});
 
   @override
   State<PlayerView> createState() => _PlayerViewState();
@@ -131,8 +132,8 @@ class _PlayerViewState extends State<PlayerView> {
                     icon: const Icon(Icons.restart_alt, size: 20),
                   ),
                   IconButton(
-                    tooltip: 'Remove from batch (file is kept)',
-                    onPressed: has ? () => _s.remove(_s.selectedIndex) : null,
+                    tooltip: 'Delete this file (moves it to the Recycle Bin)',
+                    onPressed: has ? widget.onDelete : null,
                     icon: const Icon(Icons.delete_outline, size: 20),
                   ),
                 ],

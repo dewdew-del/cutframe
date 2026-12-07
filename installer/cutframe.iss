@@ -4,12 +4,12 @@
 ;   1. flutter build windows --release
 ;   2. Open this file in Inno Setup and press Compile (or run: ISCC installer\cutframe.iss)
 ; ffmpeg.exe, ffprobe.exe and the full libmpv-2.dll are inside the Release folder (see tool\get_ffmpeg.ps1, tool\get_mpv.ps1).
-; The installer lands in build\installer\CutFrame-Setup-1.0.1.exe
+; The installer lands in build\installer\CutFrame-Setup-1.0.2.exe
 
 [Setup]
 AppId={{49381BED-8862-4AB1-9269-CBD3C8D741F1}
 AppName=CutFrame
-AppVersion=1.0.1
+AppVersion=1.0.2
 AppPublisher=dewdew-del
 DefaultDirName={autopf}\CutFrame
 DefaultGroupName=CutFrame
@@ -19,7 +19,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\build\installer
-OutputBaseFilename=CutFrame-Setup-1.0.1
+OutputBaseFilename=CutFrame-Setup-1.0.2
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

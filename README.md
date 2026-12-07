@@ -17,7 +17,7 @@ CutFrame does the whole batch in one pass. Trim and brighten every clip, review 
 - **Import** any video ffmpeg can open, by file picker, folder, or drag and drop.
 - **Trim** the start and end of each clip on a thumbnail timeline, with the `I` / `O` keys, or by typing the time. Trims are lossless and take seconds. The start snaps to the nearest keyframe so the result matches what you saw.
 - **Light**: Brightness, Contrast, Shadows, Highlights, Whites and Blacks, previewed live on the playing video. The preview uses the same filters as the saved file.
-- **Before / After** (hold `\`, or press and hold the Before / After button), undo and redo per clip, reset, remove from batch.
+- **Before / After** (hold `\`, or press and hold the Before / After button), undo and redo per clip, reset, delete the file (to the Recycle Bin).
 - **Review** every clip before applying: old length → new length, which ones get re-encoded, which ones are untouched.
 - **Apply** with a progress bar per clip and a plain summary: edited, skipped, failed. One bad file doesn't stop the batch.
 

@@ -123,6 +123,36 @@ class _CutFrameShellState extends State<CutFrameShell> {
     });
   }
 
+  Future<void> _deleteSelected() async {
+    final c = session.selected;
+    if (c == null || _running) return;
+    final name = p.basename(c.path);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Delete $name?'),
+        content: const Text('The file goes to the Recycle Bin. You can restore it from there.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await services.recycle(c.path);
+    } on Object {
+      if (!mounted) return;
+      if (session.selected?.path == c.path) services.playback.open(c.path).ignore(); // recycle released it
+      _say("Couldn't delete $name. It may be open in another app.");
+      return;
+    }
+    if (!mounted) return;
+    final i = session.clips.indexWhere((x) => x.path == c.path);
+    if (i >= 0) session.remove(i);
+    _say('$name was moved to the Recycle Bin.');
+  }
+
   Future<void> _clearBatch() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -262,7 +292,7 @@ class _CutFrameShellState extends State<CutFrameShell> {
       Expanded(
         child: Column(
           children: [
-            Expanded(child: PlayerView(session: session, playback: services.playback)),
+            Expanded(child: PlayerView(session: session, playback: services.playback, onDelete: _deleteSelected)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: SizedBox(
