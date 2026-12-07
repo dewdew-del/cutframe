@@ -32,7 +32,7 @@ CutFrame does the whole batch in one pass. Trim and brighten every clip, review 
 
 ## Download
 
-Download `CutFrame-Setup-1.0.0.exe` from [GitHub Releases](https://github.com/dewdew-del/cutframe/releases/latest). It installs for the current user, so no administrator password is needed.
+Download `CutFrame-Setup-1.0.1.exe` from [GitHub Releases](https://github.com/dewdew-del/cutframe/releases/latest). It installs for the current user, so no administrator password is needed.
 
 ## Keyboard shortcuts
 
