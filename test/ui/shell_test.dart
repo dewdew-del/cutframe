@@ -108,6 +108,17 @@ void main() {
     expect(find.text("Can't apply: no Recycle Bin on this drive"), findsOneWidget);
   });
 
+  testWidgets('Next on the last clip opens Review', (tester) async {
+    final session = Session()..addClips([ready(r'D:\v\a.mp4'), ready(r'D:\v\b.mp4')]);
+    await pumpShell(tester, session, FakeServices());
+    session.select(1);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReviewView), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReviewView), findsOneWidget);
+  });
+
   group('delete button', () {
     Future<(Session, FakeServices)> open(WidgetTester tester) async {
       final session = Session()..addClips([ready(r'D:\v\a.mp4'), ready(r'D:\v\b.mp4')]);

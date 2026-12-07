@@ -15,7 +15,8 @@ const _tileExtent = 84.0;
 class Filmstrip extends StatefulWidget {
   final Session session;
   final ThumbnailCache? thumbs; // null in widget tests: gray tiles
-  const Filmstrip({super.key, required this.session, this.thumbs});
+  final VoidCallback? onLast; // Next on the last clip opens Review; null keeps it disabled
+  const Filmstrip({super.key, required this.session, this.thumbs, this.onLast});
 
   @override
   State<Filmstrip> createState() => _FilmstripState();
@@ -79,13 +80,16 @@ class _FilmstripState extends State<Filmstrip> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text('${session.selectedIndex + 1} / ${clips.length}'),
               ),
-            Tooltip(
-              message: 'Next clip (Down)',
-              child: FilledButton(
-                onPressed: session.selectedIndex < clips.length - 1 ? session.next : null,
-                child: const Text('Next'),
+            if (session.selectedIndex < clips.length - 1)
+              Tooltip(
+                message: 'Next clip (Down)',
+                child: FilledButton(onPressed: session.next, child: const Text('Next')),
+              )
+            else
+              Tooltip(
+                message: 'Go to Review',
+                child: FilledButton(onPressed: widget.onLast, child: const Text('Next')),
               ),
-            ),
             const SizedBox(width: 12),
           ],
         );

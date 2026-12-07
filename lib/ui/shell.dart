@@ -51,7 +51,23 @@ class _CutFrameShellState extends State<CutFrameShell> {
   bool _dropping = false; // files are being dragged over the window
   int _applyRun = 0; // a new ApplyView for each Apply
 
-  void _say(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  /// Small dark note near the top, so it doesn't cover the timeline or filmstrip.
+  void _say(String message) {
+    final size = MediaQuery.sizeOf(context);
+    final side = ((size.width - 440) / 2).clamp(16.0, double.infinity);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFE6E6E6))),
+          backgroundColor: const Color(0xF02A2A2A),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          margin: EdgeInsets.only(left: side, right: side, bottom: (size.height - 120).clamp(0.0, double.infinity)),
+        ),
+      );
+  }
 
   Future<void> _pickAndImport({required bool folder}) async => _import(await widget.pickPaths(folder: folder));
 
@@ -245,7 +261,11 @@ class _CutFrameShellState extends State<CutFrameShell> {
                     : Column(
                         children: [
                           const Divider(height: 1),
-                          Filmstrip(session: session, thumbs: services.thumbs),
+                          Filmstrip(
+                            session: session,
+                            thumbs: services.thumbs,
+                            onLast: _step == _Step.edit && !_running ? () => setState(() => _step = _Step.review) : null,
+                          ),
                         ],
                       ),
               ),
