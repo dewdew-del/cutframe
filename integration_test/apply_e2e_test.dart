@@ -124,6 +124,21 @@ void main() {
     noTempLeft();
   });
 
+  test('Canon-style timecode track: trim-only and light edit both work, timecode kept', () async {
+    final src = await make('src.mp4');
+    for (final (name, light) in [('tc_cut.mp4', LightParams.neutral), ('tc_lit.mp4', const LightParams(brightness: 0.3))]) {
+      final path = p.join(dir.path, name);
+      final gen = await tools.run(tools.ffmpeg, ['-y', '-i', src, '-map', '0', '-c', 'copy', '-timecode', '21:18:56:24', path]);
+      expect(gen.exitCode, 0, reason: gen.stderr);
+      expect(await streams(path), contains(endsWith('data')), reason: 'test clip should have a data track');
+      final r = await apply(await clipOf(path, start: s(1), end: s(4), light: light));
+      expect(r.outcome, ApplyOutcome.edited, reason: '$name: ${r.message}');
+      final tc = await tools.run(tools.ffprobe, ['-v', 'error', '-show_entries', 'stream_tags=timecode', '-of', 'csv=p=0', path]);
+      expect(tc.stdout, contains(':'), reason: '$name lost its timecode');
+    }
+    noTempLeft();
+  });
+
   test('a .webm with a light edit fails and the original is untouched', () async {
     final path = p.join(dir.path, 'clip.webm');
     final gen = await tools.run(tools.ffmpeg, [

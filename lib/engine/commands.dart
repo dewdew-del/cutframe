@@ -16,7 +16,9 @@ String _secs(Duration d) => (d.inMicroseconds / 1e6).toStringAsFixed(6);
 List<String> buildArgs(Clip clip, String outPath) => [
   '-hide_banner', '-nostdin', '-y', '-progress', 'pipe:1', '-nostats', //
   '-ss', _secs(clip.trimStart), '-i', clip.path,
-  '-map', '0', '-map_metadata', '0', '-ignore_unknown',
+  // Data tracks (Canon/iPhone timecode, GoPro telemetry) can't be copied into a new MP4;
+  // the muxer rebuilds the timecode track from the metadata tag.
+  '-map', '0', '-map', '-0:d?', '-map_metadata', '0', '-ignore_unknown',
   '-t', _secs(clip.newLength), '-c', 'copy',
   if (clip.needsReencode) ...[
     '-filter:v:0', outputChain(clip.light), '-c:v:0', 'libx264', '-crf', '18', '-preset', 'medium', //

@@ -20,7 +20,7 @@ void main() {
     expect(args, [
       '-hide_banner', '-nostdin', '-y', '-progress', 'pipe:1', '-nostats', //
       '-ss', '2.002000', '-i', r'D:\v\a.mp4',
-      '-map', '0', '-map_metadata', '0', '-ignore_unknown',
+      '-map', '0', '-map', '-0:d?', '-map_metadata', '0', '-ignore_unknown',
       '-t', '5.998000', '-c', 'copy', '-avoid_negative_ts', 'make_zero',
       '-movflags', '+faststart', r'D:\v\.a.cutframe.tmp.mp4',
     ]);
