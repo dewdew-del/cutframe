@@ -1,6 +1,6 @@
 # CutFrame
 
-**Live demo:** coming soon. The Windows installer will be on [GitHub Releases](https://github.com/dewdew-del/cutframe/releases/latest) after the first release.
+**Live demo:** [Download the Windows installer](https://github.com/dewdew-del/cutframe/releases/latest)
 
 CutFrame is a Windows app for batch trimming video clips and fixing their light. Open a whole event's clips, set where each one starts and ends, brighten the dark ones, and press Apply. The edit is written into the original file, so there are no duplicate copies to sort out. The old version goes to the Recycle Bin. It works offline, needs no account and costs nothing.
 
@@ -29,6 +29,10 @@ CutFrame does the whole batch in one pass. Trim and brighten every clip, review 
 - **The start of a trim lands on a keyframe.** On phone and camera clips that can be up to 1–2 s before where you pointed. The timeline shows the exact spot.
 - **HDR phone clips** can look washed out after a light edit. Review marks them.
 - `.webm` clips can't take a light edit, but trimming them works.
+
+## Download
+
+Download `CutFrame-Setup-1.0.0.exe` from [GitHub Releases](https://github.com/dewdew-del/cutframe/releases/latest). It installs for the current user, so no administrator password is needed.
 
 ## Keyboard shortcuts
 
