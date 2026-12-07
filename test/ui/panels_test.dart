@@ -72,6 +72,7 @@ void main() {
 
   testWidgets('Set start / end here use the playhead', (tester) async {
     final (session, playback) = await pumpPanel(tester);
+    session.setKeyframes(session.selected!.path, [Duration.zero, s(3)]);
     playback.position.value = s(3);
     await tester.tap(find.text('Set start here'));
     playback.position.value = s(7);

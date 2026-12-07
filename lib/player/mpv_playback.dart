@@ -49,6 +49,7 @@ class MpvPlayback implements PlaybackControl {
   Future<void> open(String path) {
     _openPath = path;
     return _run(() async {
+      if (_openPath != path) return; // user already moved on to another clip
       _position.value = Duration.zero;
       // mpv drops seeks sent before the file is loaded; a known duration means it is.
       final loaded = _player.stream.duration.firstWhere((d) => d > Duration.zero);

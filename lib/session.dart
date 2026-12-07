@@ -32,6 +32,9 @@ class Session extends ChangeNotifier {
     return _clips.indexWhere((c) => _key(c.path) == k);
   }
 
+  /// True while Apply writes files; keyboard edits are ignored meanwhile.
+  final ValueNotifier<bool> busy = ValueNotifier(false);
+
   void addClips(List<Clip> clips) {
     final seen = {for (final c in _clips) _key(c.path)};
     final fresh = [for (final c in clips) if (seen.add(_key(c.path))) c];
@@ -69,12 +72,13 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Does nothing until keyframes are known: an unsnapped start would cut somewhere else than shown.
   void setTrimStart(Duration t) => _change((c) {
-    final snapped = c.keyframes == null ? t : snapStart(t, c.keyframes!);
-    var r = clampTrim(snapped, c.end, c.info.duration);
+    final kfs = c.keyframes;
+    if (kfs == null) return c.edit;
+    final r = clampTrim(snapStart(t, kfs), c.end, c.info.duration);
     // clamping may push start past a keyframe; snap again, never later than requested
-    if (c.keyframes != null) r = (start: snapStart(r.start, c.keyframes!), end: r.end);
-    return (trimStart: r.start, trimEnd: _endOrNull(r.end, c), light: c.light);
+    return (trimStart: snapStart(r.start, kfs), trimEnd: _endOrNull(r.end, c), light: c.light);
   });
 
   void setTrimEnd(Duration t) => _change((c) {

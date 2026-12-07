@@ -32,8 +32,29 @@ class ShortcutsHost extends StatelessWidget {
   const ShortcutsHost({super.key, required this.session, required this.playback, required this.child});
 
   @override
-  Widget build(BuildContext context) => Shortcuts(
-    shortcuts: {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: session.busy,
+    builder: (context, busy, child) => Shortcuts(shortcuts: busy ? const {} : _keys, child: child!),
+    child: Actions(
+      actions: {_Run: _RunAction()},
+      // A scope of our own, so focus that leaves a text field lands back inside these shortcuts.
+      child: FocusScope(
+        autofocus: true,
+        // Hold \ to see the clip without its light edit; needs key-up, so not a Shortcut.
+        onKeyEvent: (node, event) {
+          if (event.logicalKey != LogicalKeyboardKey.backslash || _typing() || session.busy.value) {
+            return KeyEventResult.ignored;
+          }
+          if (event is KeyDownEvent) session.showBefore.value = true;
+          if (event is KeyUpEvent) session.showBefore.value = false;
+          return KeyEventResult.handled;
+        },
+        child: child,
+      ),
+    ),
+  );
+
+  Map<ShortcutActivator, Intent> get _keys => {
       const SingleActivator(LogicalKeyboardKey.space): _Run(playback.togglePlay),
       const SingleActivator(LogicalKeyboardKey.keyI): _Run(() => session.setTrimStart(playback.position.value)),
       const SingleActivator(LogicalKeyboardKey.keyO): _Run(() => session.setTrimEnd(playback.position.value)),
@@ -43,21 +64,5 @@ class ShortcutsHost extends StatelessWidget {
       const SingleActivator(LogicalKeyboardKey.arrowDown): _Run(session.next),
       const SingleActivator(LogicalKeyboardKey.keyZ, control: true): _Run(session.undo),
       const SingleActivator(LogicalKeyboardKey.keyY, control: true): _Run(session.redo),
-    },
-    child: Actions(
-      actions: {_Run: _RunAction()},
-      // A scope of our own, so focus that leaves a text field lands back inside these shortcuts.
-      child: FocusScope(
-        autofocus: true,
-        // Hold \ to see the clip without its light edit; needs key-up, so not a Shortcut.
-        onKeyEvent: (node, event) {
-          if (event.logicalKey != LogicalKeyboardKey.backslash || _typing()) return KeyEventResult.ignored;
-          if (event is KeyDownEvent) session.showBefore.value = true;
-          if (event is KeyUpEvent) session.showBefore.value = false;
-          return KeyEventResult.handled;
-        },
-        child: child,
-      ),
-    ),
-  );
+  };
 }

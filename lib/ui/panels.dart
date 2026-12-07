@@ -113,9 +113,11 @@ class TrimSection extends StatelessWidget {
             if (on) ...[
               const SizedBox(height: 4),
               Text(
-                clip.keyframes == null
-                    ? 'Finding keyframes…'
-                    : 'Start moves back to the nearest keyframe, so the cut is clean.',
+                switch (clip.keyframes) {
+                  null => 'Finding keyframes…',
+                  [] => "Couldn't read this clip's keyframes, so its start can't be moved.",
+                  _ => 'Start moves back to the nearest keyframe, so the cut is clean.',
+                },
                 style: TextStyle(fontSize: 12, color: hintColor),
               ),
             ],

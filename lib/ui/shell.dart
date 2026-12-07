@@ -72,8 +72,11 @@ class _CutFrameShellState extends State<CutFrameShell> {
     setState(() => _importing = false);
     session.addClips(result.clips);
     for (final c in result.clips) {
-      // shortcut: on failure keyframes stay unknown, so the start handle stays locked; upgrade if ffprobe ever fails here.
-      services.keyframes(c.path).then((k) => session.setKeyframes(c.path, k), onError: (Object _) {}).ignore();
+      // No keyframes ([]) means the start can't move: snapStart always gives 0, so no wrong cut is possible.
+      services.keyframes(c.path).then(
+        (k) => session.setKeyframes(c.path, k),
+        onError: (Object _) => session.setKeyframes(c.path, const []),
+      ).ignore();
     }
     if (result.skipped.isNotEmpty) {
       await _showSkipped(result.skipped);
@@ -115,6 +118,7 @@ class _CutFrameShellState extends State<CutFrameShell> {
     setState(() {
       _step = _Step.apply;
       _running = true;
+      session.busy.value = true;
       _applyRun++;
     });
   }
@@ -227,7 +231,10 @@ class _CutFrameShellState extends State<CutFrameShell> {
         key: ValueKey(_applyRun),
         session: session,
         services: services,
-        onFinished: () => setState(() => _running = false),
+        onFinished: () => setState(() {
+          _running = false;
+          session.busy.value = false;
+        }),
         onDone: () => setState(() => _step = _Step.edit),
       );
     }

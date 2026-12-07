@@ -87,7 +87,10 @@ class _ApplyViewState extends State<ApplyView> {
       _dropped.add(path);
       return;
     }
-    services.keyframes(path).then((k) => session.setKeyframes(path, k), onError: (Object _) {}).ignore();
+    services.keyframes(path).then(
+      (k) => session.setKeyframes(path, k),
+      onError: (Object _) => session.setKeyframes(path, const []),
+    ).ignore();
   }
 
   @override
@@ -149,7 +152,6 @@ class _ApplyViewState extends State<ApplyView> {
 
   Widget _summary(List<ApplyResult> results) {
     int count(ApplyOutcome o) => results.where((r) => r.outcome == o).length;
-    final failed = results.where((r) => r.outcome == ApplyOutcome.failed).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -157,7 +159,6 @@ class _ApplyViewState extends State<ApplyView> {
           'Edited ${count(ApplyOutcome.edited)} · Skipped ${count(ApplyOutcome.skipped)} · Failed ${count(ApplyOutcome.failed)}',
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        for (final r in failed) Text('${p.basename(r.path)}: ${r.message ?? 'The edit failed.'}'),
         for (final path in _dropped)
           Text('${p.basename(path)} was edited but could not be read again, so it was taken out of the list.'),
         if (_crashed) const Text('Apply stopped because of an unexpected problem. Clips not listed as edited are unchanged.'),

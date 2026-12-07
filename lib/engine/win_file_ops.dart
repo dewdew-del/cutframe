@@ -62,7 +62,9 @@ class WinFileOps implements FileOps {
       ..ref.wFunc = FO_DELETE
       // double-null-terminated list of one full path; FOF_ALLOWUNDO is what sends it to the Recycle Bin
       ..ref.pFrom = [p.absolute(path)].toPwstr(allocator: arena)
-      ..ref.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
+      // FOF_WANTNUKEWARNING: if the file can't go to the bin (too big, bin off), Windows must ask
+      // instead of deleting it for good; a No aborts and the original stays.
+      ..ref.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_WANTNUKEWARNING | FOF_SILENT | FOF_NOERRORUI;
     final r = SHFileOperation(op);
     if (r.value != 0 || op.ref.fAnyOperationsAborted) {
       throw FileSystemException('Could not move the file to the Recycle Bin', path, OSError('', r.value));

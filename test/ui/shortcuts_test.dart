@@ -50,7 +50,8 @@ void main() {
 
   testWidgets('I and O set start and end at the playhead', (tester) async {
     final (session, playback) = await pumpHost(tester);
-    playback.position.value = s(3);
+    session.setKeyframes('a.mp4', [Duration.zero, s(3)]);
+    playback.position.value = s(3.4); // snaps back to the keyframe at 3 s
     await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
     playback.position.value = s(8);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyO);
@@ -110,5 +111,15 @@ void main() {
     expect(session.showBefore.value, isTrue);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.backslash);
     expect(session.showBefore.value, isFalse);
+  });
+
+  testWidgets('keys do nothing while Apply runs', (tester) async {
+    final (session, playback) = await pumpHost(tester);
+    session.busy.value = true;
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    expect(session.selectedIndex, 0);
+    expect(playback.calls, isNot(contains('togglePlay')));
   });
 }

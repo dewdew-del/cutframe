@@ -83,4 +83,14 @@ void main() {
     session.undo();
     expect(session.selected!.light.brightness, 1);
   });
+
+  test('start does not move until keyframes are known', () {
+    final session = Session()..addClips([clipFor('a.mp4')]);
+    session.setTrimStart(s(3));
+    expect(session.selected!.trimStart, Duration.zero);
+    expect(session.canUndo, isFalse);
+    session.setKeyframes('a.mp4', const []); // keyframes could not be read
+    session.setTrimStart(s(3));
+    expect(session.selected!.trimStart, Duration.zero);
+  });
 }

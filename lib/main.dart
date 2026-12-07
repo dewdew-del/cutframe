@@ -105,6 +105,8 @@ class _CutFrameAppState extends State<CutFrameApp> {
     super.initState();
     _exit = AppLifecycleListener(onExitRequested: () async {
       widget.tools?.killAll();
+      // a killed encode deletes its temp file when ffmpeg exits; give that a moment
+      await Future<void>.delayed(const Duration(milliseconds: 800));
       await widget.services.playback.dispose();
       return AppExitResponse.exit;
     });

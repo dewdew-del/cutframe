@@ -26,6 +26,7 @@ Future<ApplyResult> applyClip(
   required RunFfmpeg ffmpeg,
   required Future<Duration> Function(String path) probeDuration,
   void Function(double fraction)? onProgress,
+  Duration retryDelay = const Duration(milliseconds: 300),
 }) async {
   final path = clip.path;
   ApplyResult failed(String message) => ApplyResult(path, ApplyOutcome.failed, message);
@@ -41,6 +42,9 @@ Future<ApplyResult> applyClip(
   try {
     times = await files.readTimes(path); // before recycling, while the original is still here
   } catch (_) {
+    if (await files.sizeOf(path) == 0) {
+      return failed('The file is missing. If it was edited before, the original is in the Recycle Bin.');
+    }
     return failed(_editFailed);
   }
 
@@ -73,14 +77,15 @@ Future<ApplyResult> applyClip(
   }
 
   try {
-    await files.recycle(path);
+    // antivirus, indexing or our own ffprobe can hold the file for a moment
+    await _retry(5, retryDelay, () => files.recycle(path));
   } catch (_) {
     await files.deleteIfExists(temp);
     return failed('The file is open in another app. Close it and try again.');
   }
 
   try {
-    await files.rename(temp, path);
+    await _retry(10, retryDelay, () => files.rename(temp, path));
   } catch (_) {
     // The original is already in the Recycle Bin, so the temp file is the only edited copy: keep it.
     return failed(
@@ -95,4 +100,15 @@ Future<ApplyResult> applyClip(
   }
   onProgress?.call(1);
   return ApplyResult(path, ApplyOutcome.edited);
+}
+
+Future<void> _retry(int tries, Duration delay, Future<void> Function() action) async {
+  for (var i = 1; ; i++) {
+    try {
+      return await action();
+    } catch (_) {
+      if (i >= tries) rethrow;
+      await Future<void>.delayed(delay);
+    }
+  }
 }

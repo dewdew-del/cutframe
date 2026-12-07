@@ -31,6 +31,7 @@ void main() {
   Future<ApplyResult> run(Clip clip) => applyClip(
     clip,
     files: files,
+    retryDelay: Duration.zero,
     ffmpeg: (args, onTime) async {
       files.calls.add('ffmpeg');
       expect(args.last, tempPathFor(clip.path));

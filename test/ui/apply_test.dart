@@ -67,7 +67,7 @@ void main() {
     gate.complete();
     await tester.pumpAndSettle();
     expect(find.text('Edited 1 · Skipped 1 · Failed 1'), findsOneWidget);
-    expect(find.text('b.mp4: The file is open in another app. Close it and try again.'), findsOneWidget);
+    expect(find.text('The file is open in another app. Close it and try again.'), findsOneWidget); // on its row
     expect(find.text('Done'), findsWidgets);
   });
 
