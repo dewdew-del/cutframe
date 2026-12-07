@@ -73,4 +73,4 @@ Keyboard: Space play/pause, `I` set start, `O` set end, ←/→ step one frame, 
 - [ ] README with screenshots + download link near the top
 - [ ] 30-second demo video
 - [ ] "Problem I solved" note
-- [ ] Pushed to GitHub (`dewdew-del/cutframe`)
+- [x] Pushed to GitHub (`dewdew-del/cutframe`)
