@@ -35,7 +35,7 @@ void main() {
 /// Real engine + player behind the screens' [AppServices].
 AppServices buildServices(FfTools tools, Session session, String workDir) {
   const files = WinFileOps();
-  final playback = MpvPlayback();
+  final playback = MpvPlayback(logPath: p.join(workDir, 'logs', 'mpv.log'));
   final thumbs = ThumbnailCache(tools, dir: p.join(workDir, 'thumbs'));
   final keyframePool = Pool(3);
   final logs = p.join(workDir, 'logs');

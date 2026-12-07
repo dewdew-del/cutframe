@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
@@ -10,8 +11,10 @@ import 'playback.dart';
 
 /// The real player: one media_kit Player for the app's lifetime, light preview via mpv `vf`.
 class MpvPlayback implements PlaybackControl {
-  MpvPlayback() {
+  /// [logPath]: mpv warnings and errors are appended there (support logs); null = not kept.
+  MpvPlayback({String? logPath}) {
     _subs = [
+      if (logPath != null) _player.stream.log.listen((l) => _log(logPath, '${DateTime.now().toIso8601String()} ${l.level} ${l.prefix}: ${l.text}')),
       _player.stream.position.listen((p) => _position.value = p),
       _player.stream.playing.listen((p) => _playing.value = p),
     ];
@@ -19,9 +22,16 @@ class MpvPlayback implements PlaybackControl {
     _run(() => _mpv.setProperty('hwdec', 'auto-copy'));
   }
 
-  final _player = Player();
-  late final VideoController video = VideoController(_player);
+  final _player = Player(configuration: const PlayerConfiguration(logLevel: MPVLogLevel.warn));
+  // The controller sets hwdec itself when created (default 'auto', which can keep frames on the GPU
+  // where the light filters can't reach them), so it must be told 'auto-copy' too.
+  late final VideoController video = VideoController(
+    _player,
+    configuration: const VideoControllerConfiguration(hwdec: 'auto-copy'),
+  );
   NativePlayer get _mpv => _player.platform as NativePlayer;
+  @visibleForTesting
+  Player get debugPlayer => _player;
 
   final _position = ValueNotifier(Duration.zero);
   final _playing = ValueNotifier(false);
@@ -107,5 +117,15 @@ class MpvPlayback implements PlaybackControl {
     await _player.dispose();
     _position.dispose();
     _playing.dispose();
+  }
+}
+
+void _log(String path, String line) {
+  try {
+    File(path)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('$line\n', mode: FileMode.append);
+  } on FileSystemException {
+    // logging must never break playback
   }
 }
